@@ -1,44 +1,50 @@
 <script setup lang="ts">
-import { useValveDataFormat } from "./composables/useValveDataFormat"
+import { watch } from "vue"
+import { useCompare } from "./composables/useCompare"
+import { EXAMPLE_INPUT } from "./example"
 
 import InputPanel from "./components/InputPanel.vue"
-import OutputPanel from "./components/OutputPanel.vue"
-import OptionList from "./components/OptionList.vue"
+import ResultsPanel from "./components/ResultsPanel.vue"
 
-const { mode, input, output, error, selectedOption, convert } =
-    useValveDataFormat()
+const { mode, input, results, summary, convert } = useCompare()
 
-let debounceTimer: ReturnType<typeof setTimeout>
-function debouncedConversion() {
-    clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => convert(), 200)
+let convertTimer: ReturnType<typeof setTimeout>
+
+function schedule() {
+    clearTimeout(convertTimer)
+    convertTimer = setTimeout(convert, 150)
 }
+
+watch([input, mode], schedule)
+
+// Pre-fill an example only on the user's first visit.
+const VISITED_KEY = "kv-parser:visited"
+try {
+    if (!localStorage.getItem(VISITED_KEY)) {
+        input.value = EXAMPLE_INPUT
+        localStorage.setItem(VISITED_KEY, "1")
+    }
+} catch {
+    // Storage unavailable (e.g. private mode): skip the example.
+}
+convert()
 </script>
 
 <template>
     <div class="layout">
-        <div class="panels">
+        <!-- Not shown, but keeps a page heading for search engines and screen readers. -->
+        <h1 class="visually-hidden">KeyValues Parser</h1>
+        <main class="main">
             <InputPanel
-                :input="input"
-                :selected-option="selectedOption"
-                @update:input="input = $event"
-                @debounced-conversion="debouncedConversion"
+                v-model:input="input"
+                v-model:mode="mode"
             />
-            <OutputPanel
-                :output="output"
-                :error="error"
-            />
-        </div>
-
-        <div class="floating-bar">
-            <OptionList
-                :selected-option="selectedOption"
+            <ResultsPanel
+                :results="results"
                 :mode="mode"
-                @update:selected-option="selectedOption = $event"
-                @update:mode="mode = $event"
-                @debounced-conversion="debouncedConversion"
+                :summary="summary"
             />
-        </div>
+        </main>
     </div>
 </template>
 
@@ -50,28 +56,15 @@ function debouncedConversion() {
     background-color: var(--color-bg);
 }
 
-.panels {
+.main {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
 }
 
-.floating-bar {
-    position: fixed;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    padding: 8px 16px;
-    border-radius: 16px;
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.05),
-        0 20px 50px -12px rgba(0, 0, 0, 0.5);
+.main > :first-child {
+    border-bottom: 1px solid var(--color-border);
 }
 
 @media (min-width: 1024px) {
@@ -80,8 +73,13 @@ function debouncedConversion() {
         overflow: hidden;
     }
 
-    .panels {
-        grid-template-columns: 1fr 1fr;
+    .main {
+        grid-template-columns: minmax(320px, 2fr) 3fr;
+    }
+
+    .main > :first-child {
+        border-bottom: none;
+        border-right: 1px solid var(--color-border);
     }
 }
 </style>

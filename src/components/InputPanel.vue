@@ -1,135 +1,131 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { computed } from "vue"
 import TextBoxInput from "./TextBoxInput.vue"
-import IconNpm from "./icons/IconNpm.vue"
-import IconGitHub from "./icons/IconGitHub.vue"
-import { Option } from "../types"
+import ModeToggle from "./ModeToggle.vue"
+import { Mode } from "../types"
+import { countLines, formatBytes } from "../utils/format"
 
-defineProps<{
+const props = defineProps<{
     input: string
-    selectedOption: Option
+    mode: Mode
 }>()
 
 const emit = defineEmits<{
     (e: "update:input", value: string): void
-    (e: "debounced-conversion"): void
+    (e: "update:mode", value: Mode): void
 }>()
 
-const textarea = ref<InstanceType<typeof TextBoxInput> | null>(null)
+const meta = computed(() =>
+    props.input
+        ? `${countLines(props.input)} lines · ${formatBytes(props.input)}`
+        : ""
+)
 
-defineExpose({ textarea })
+const placeholder = computed(() =>
+    props.mode === "parse"
+        ? "Paste KeyValues (VDF) here"
+        : "Paste JSON here"
+)
 </script>
 
 <template>
-    <div class="card">
-        <div class="card-header">
-            <span class="card-title">Input</span>
-            <div class="card-meta">
-                <span class="meta-name">{{ selectedOption.name }}</span>
-                <a
-                    :href="selectedOption.npm"
-                    target="_blank"
-                    class="icon-link"
-                    title="View on npm"
-                >
-                    <IconNpm class="icon-sm" />
-                </a>
-                <a
-                    :href="selectedOption.github"
-                    target="_blank"
-                    class="icon-link"
-                    title="View on GitHub"
-                >
-                    <IconGitHub class="icon-sm" />
-                </a>
-            </div>
+    <section class="panel">
+        <div class="panel-header">
+            <ModeToggle
+                :mode="mode"
+                @update:mode="emit('update:mode', $event)"
+            />
+            <span class="meta">{{ meta }}</span>
+            <span class="spacer"></span>
+            <button
+                v-if="input"
+                class="text-btn"
+                @click="emit('update:input', '')"
+            >
+                Clear
+            </button>
         </div>
-        <div class="card-body">
+        <div class="panel-body">
             <TextBoxInput
-                ref="textarea"
                 :input="input"
+                :placeholder="placeholder"
                 @update:input="emit('update:input', $event)"
-                @debounced-conversion="emit('debounced-conversion')"
             />
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped>
-.card {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    overflow: hidden;
+.panel {
     display: flex;
     flex-direction: column;
     min-height: 280px;
+    min-width: 0;
+    background-color: var(--color-card);
 }
 
-.card-header {
-    height: 44px;
-    padding: 0 12px;
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 8px 6px 14px;
     border-bottom: 1px solid var(--color-border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
+    flex-wrap: wrap;
 }
 
-.card-title {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text);
-}
-
-.card-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.meta-name {
+.meta {
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 1px solid var(--color-border);
     font-size: 0.75rem;
+    line-height: 16px;
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    margin-right: 4px;
 }
 
-.icon-sm {
-    width: 16px;
-    height: 16px;
+.meta:empty {
+    display: none;
 }
 
-.icon-link {
-    padding: 6px;
-    border-radius: 8px;
-    color: var(--color-text-muted);
-    transition: color 0.15s;
-}
-
-.icon-link:hover {
-    color: var(--color-text);
-}
-
-.card-body {
+.spacer {
     flex: 1;
-    overflow: auto;
+}
+
+.text-btn {
+    padding: 5px 8px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.text-btn:hover {
+    color: var(--color-text);
+    background-color: var(--color-card-raised);
+}
+
+.panel-body {
+    flex: 1;
     min-height: 0;
 }
 
-@media (min-width: 768px) {
-    .card-header {
-        height: 48px;
-        padding: 0 16px;
-    }
-
-    .card {
-        min-height: 350px;
+/* Below desktop the page scrolls: give the editor a fixed height so the
+   results stay reachable, and let the textarea scroll internally. */
+@media (max-width: 1023px) {
+    .panel {
+        height: min(45vh, 360px);
+        min-height: 220px;
     }
 }
 
-@media (min-width: 1024px) {
-    .card {
-        min-height: 0;
+/* Small phones: the toggle and Clear button come first. */
+@media (max-width: 419px) {
+    .meta {
+        display: none;
     }
 }
 </style>
