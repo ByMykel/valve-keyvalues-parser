@@ -21,8 +21,8 @@
     --color-warning: #f59e0b;
     --color-error: #ef4444;
 
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", "Fira Code", ui-monospace, monospace;
 }
 
 body {

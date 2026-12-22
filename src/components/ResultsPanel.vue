@@ -41,16 +41,23 @@ defineProps<{
                     }}
                 </span>
             </template>
-            <a
-                href="https://github.com/ByMykel/valve-keyvalues-parser"
-                target="_blank"
-                rel="noopener"
-                class="github"
-                title="Source code for this site on GitHub"
-            >
-                <IconGitHub class="github-icon" />
-                <span class="github-label">Source code</span>
-            </a>
+            <div class="links">
+                <span class="note">Not affiliated with Valve</span>
+                <a
+                    href="https://bymykel.com/privacy/"
+                    class="link"
+                >Privacy</a>
+                <a
+                    href="https://github.com/ByMykel/valve-keyvalues-parser"
+                    target="_blank"
+                    rel="noopener"
+                    class="link"
+                    title="Source code for this site on GitHub"
+                >
+                    <IconGitHub class="github-icon" />
+                    <span class="github-label">Source code</span>
+                </a>
+            </div>
         </div>
         <div class="columns">
             <ResultColumn
@@ -82,20 +89,30 @@ defineProps<{
     flex-wrap: wrap;
 }
 
-.github {
+.links {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    font-size: 0.8125rem;
+}
+
+.note {
+    margin-right: 6px;
+    color: var(--color-text-muted);
+}
+
+.link {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
     padding: 5px 8px;
-    font-size: 0.8125rem;
     text-decoration: none;
     border-radius: 6px;
     color: var(--color-text-muted);
     transition: all 0.15s;
 }
 
-.github:hover {
+.link:hover {
     color: var(--color-text);
     background-color: var(--color-card-raised);
 }
@@ -105,7 +122,7 @@ defineProps<{
     height: 16px;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 479px), (min-width: 1024px) and (max-width: 1151px) {
     .github-label {
         display: none;
     }
